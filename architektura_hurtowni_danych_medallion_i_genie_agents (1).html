@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Enterprise Banking DWH (Medallion) &amp; Genie Agents Cockpit — Pełne Pokrycie Segmentów i Cyklu Życia</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #0b1120;
+      color: #e2e8f0;
+    }
+    .font-mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .bg-grid-dark {
+      background-image: radial-gradient(#1e293b 0.9px, transparent 0.9px);
+      background-size: 14px 14px;
+    }
+    .node-card {
+      transition: all 0.14s ease-out;
+    }
+    .node-dimmed {
+      opacity: 0.22;
+      filter: grayscale(75%);
+    }
+    .hl-bronze {
+      box-shadow: 0 0 0 2px #f97316, 0 0 14px rgba(249, 115, 22, 0.38);
+      background-color: #27150a !important;
+      border-color: #fb923c !important;
+    }
+    .hl-silver {
+      box-shadow: 0 0 0 2px #38bdf8, 0 0 14px rgba(56, 189, 248, 0.35);
+      background-color: #082235 !important;
+      border-color: #7dd3fc !important;
+    }
+    .hl-gold {
+      box-shadow: 0 0 0 2px #fbbf24, 0 0 18px rgba(251, 191, 36, 0.42);
+      background-color: #291d05 !important;
+      border-color: #fcd34d !important;
+    }
+    .hl-agent {
+      box-shadow: 0 0 0 2px #818cf8, 0 0 16px rgba(129, 140, 248, 0.45);
+      background-color: #1e1b4b !important;
+      border-color: #a5b4fc !important;
+    }
+    ::-webkit-scrollbar { width: 5px; height: 5px; }
+    ::-webkit-scrollbar-track { background: #0f172a; }
+    ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+  </style>
+</head>
+<body class="bg-grid-dark min-h-screen text-[11px] leading-tight antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- TOP ENTERPRISE COCKPIT HEADER -->
+  <header class="bg-slate-950/95 backdrop-blur border-b border-slate-800 sticky top-0 z-50 shadow-lg">
+    <div class="max-w-[1960px] mx-auto px-3 py-2 space-y-1.5">
+      <!-- Row 1: Title + Segment Filters + Global Search + Reset -->
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black text-[10px] tracking-wider uppercase">Bank DWH &amp; AI Blueprint</span>
+          <h1 class="text-[13px] sm:text-[14px] font-extrabold tracking-tight text-white">
+            Architektura Medallion (20 Bronze → 24 Silver → 25 Gold → 11 Meta) &amp; 14 Genie Agents (100% Segmentów i Cyklu Życia)
+          </h1>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <!-- Segment Filter Pills -->
+          <div class="flex items-center bg-slate-900 p-0.5 rounded border border-slate-700 text-[10px] font-mono">
+            <span class="px-1.5 text-slate-400 font-sans font-semibold">Segment:</span>
+            <button onclick="setSegmentFilter('ALL')" id="seg-ALL" class="seg-btn px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-bold transition">WSZYSTKIE</button>
+            <button onclick="setSegmentFilter('DET')" id="seg-DET" class="seg-btn px-2 py-0.5 rounded text-slate-300 hover:text-white transition">DETAL</button>
+            <button onclick="setSegmentFilter('MŚP')" id="seg-MŚP" class="seg-btn px-2 py-0.5 rounded text-slate-300 hover:text-white transition">MŚP</button>
+            <button onclick="setSegmentFilter('KOR')" id="seg-KOR" class="seg-btn px-2 py-0.5 rounded text-slate-300 hover:text-white transition">KORPO/CIB</button>
+            <button onclick="setSegmentFilter('PRI')" id="seg-PRI" class="seg-btn px-2 py-0.5 rounded text-slate-300 hover:text-white transition">PRIVATE</button>
+            <button onclick="setSegmentFilter('JST')" id="seg-JST" class="seg-btn px-2 py-0.5 rounded text-slate-300 hover:text-white transition">JST/INST</button>
+          </div>
+
+          <input type="text" id="search-input" oninput="handleSearch(this.value)"
+                 placeholder="Szukaj tabeli, etapu (np. restrukturyzacja, SNP, GK, AG-08)..."
+                 class="w-56 sm:w-72 bg-slate-900 text-white placeholder-slate-400 text-[11px] px-2.5 py-1 rounded border border-slate-700 focus:outline-none focus:border-amber-400 font-mono" />
+
+          <button onclick="resetAll()"
+                  class="px-2.5 py-1 rounded bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-slate-200 border border-slate-700 font-semibold text-[11px] transition">
+            Reset
+          </button>
+        </div>
+      </div>
+
+      <!-- Row 2: Unified Prefix & Governance Legend -->
+      <div class="flex flex-wrap items-center gap-1 pt-1 border-t border-slate-800/90 text-[9.5px] text-slate-300">
+        <span class="font-bold text-slate-400 uppercase mr-1">Znaczniki:</span>
+        <span class="px-1.5 py-0.2 rounded bg-sky-950 text-sky-300 border border-sky-800 font-mono"><b>dim_</b> Wymiar</span>
+        <span class="px-1.5 py-0.2 rounded bg-emerald-950 text-emerald-300 border border-emerald-800 font-mono"><b>fct_</b> Fakt transakcyjny</span>
+        <span class="px-1.5 py-0.2 rounded bg-orange-950 text-orange-300 border border-orange-700 font-mono"><b>SNP</b> Snapshot (zakaz SUM po dniach!)</span>
+        <span class="px-1.5 py-0.2 rounded bg-amber-950 text-amber-300 border border-amber-800 font-mono"><b>agg_</b> Agregat</span>
+        <span class="px-1.5 py-0.2 rounded bg-purple-950 text-purple-300 border border-purple-800 font-mono"><b>mv_</b> Metric View</span>
+        <span class="px-1.5 py-0.2 rounded bg-fuchsia-950 text-fuchsia-300 border border-fuchsia-800 font-mono"><b>bridge_</b> Hierarchie GK/M:N</span>
+        <span class="px-1.5 py-0.2 rounded bg-blue-950 text-blue-300 border border-blue-800 font-mono"><b>SCD2</b> Historia</span>
+        <span class="px-1.5 py-0.2 rounded bg-cyan-950 text-cyan-300 border border-cyan-800 font-mono"><b>CDC</b> Strumień</span>
+        <span class="px-1.5 py-0.2 rounded bg-rose-950 text-rose-300 border border-rose-700 font-bold">PII</span>
+        <span class="px-1.5 py-0.2 rounded bg-red-950 text-red-200 border border-red-600 font-bold">RESTRICTED</span>
+        <span class="px-1.5 py-0.2 rounded bg-indigo-950 text-indigo-300 border border-indigo-700 font-mono"><b>SEG-RLS</b> Izolacja portfeli RM</span>
+        <span class="px-1.5 py-0.2 rounded bg-teal-950 text-teal-300 border border-teal-800 font-mono"><b>SLA &lt;15m / T+1</b></span>
+      </div>
+
+      <!-- Row 3: End-to-End Banking Lifecycle Coverage Strip -->
+      <div class="flex flex-wrap items-center justify-between gap-1 pt-1 border-t border-slate-800/80 text-[9.5px]">
+        <div class="flex flex-wrap items-center gap-1">
+          <span class="font-bold text-amber-400 uppercase mr-1">Etapy cyklu życia (E2E):</span>
+          <span class="px-1.5 py-0.2 rounded bg-slate-900 border border-slate-700 text-slate-300 font-mono">1. Akwizycja &amp; Lead</span>
+          <span class="text-slate-600">→</span>
+          <span class="px-1.5 py-0.2 rounded bg-slate-900 border border-slate-700 text-slate-300 font-mono">2. Underwriting &amp; Decyzja</span>
+          <span class="text-slate-600">→</span>
+          <span class="px-1.5 py-0.2 rounded bg-slate-900 border border-slate-700 text-slate-300 font-mono">3. Onboarding &amp; KYC</span>
+          <span class="text-slate-600">→</span>
+          <span class="px-1.5 py-0.2 rounded bg-slate-900 border border-slate-700 text-emerald-300 font-mono">4. Servicing &amp; Cross-Sell</span>
+          <span class="text-slate-600">→</span>
+          <span class="px-1.5 py-0.2 rounded bg-slate-900 border border-amber-700/70 text-amber-300 font-mono">5. Early Warning (EWS)</span>
+          <span class="text-slate-600">→</span>
+          <span class="px-1.5 py-0.2 rounded bg-slate-900 border border-orange-700/70 text-orange-300 font-mono">6. Windykacja Soft/Hard</span>
+          <span class="text-slate-600">→</span>
+          <span class="px-1.5 py-0.2 rounded bg-slate-900 border border-rose-700/80 text-rose-300 font-mono font-bold">7. Restrukturyzacja / Forbearance</span>
+          <span class="text-slate-600">→</span>
+          <span class="px-1.5 py-0.2 rounded bg-slate-900 border border-red-700/80 text-red-300 font-mono">8. Egzekucja / Write-off / Off-boarding</span>
+        </div>
+        <button onclick="toggleWeaknessesDrawer()" class="px-2 py-0.5 rounded bg-rose-950/90 hover:bg-rose-800 text-rose-200 border border-rose-700 font-bold text-[9.5px] transition">
+          12 Wyeliminowanych Słabości DWH/AI ▾
+        </button>
+      </div>
+
+      <!-- Collapsible Architectural Weaknesses Eliminated Matrix -->
+      <div id="weaknesses-drawer" class="hidden pt-1.5 pb-0.5 border-t border-slate-800 grid grid-cols-1 md:grid-cols-3 xl:grid-cols-6 gap-1.5 text-[10px]">
+        <div class="p-1.5 rounded bg-slate-900 border border-rose-800/70">
+          <div class="font-bold text-rose-400">1. Ślepota segmentów i etapów</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: Dedykowane <code class="text-amber-300">dim_segment</code> (kody ASCII DET/MSP/KOR/PRI/JST), <code class="text-amber-300">dim_lifecycle_stage</code> oraz pełna domena <code class="text-amber-300">collections_restructuring</code> (Forbearance, ugody, EWS).</div>
+        </div>
+        <div class="p-1.5 rounded bg-slate-900 border border-orange-800/70">
+          <div class="font-bold text-orange-400">2. Błąd sumowania snapshotów (Fan-out)</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: Jawny tag <code class="text-orange-300">[SNP]</code> na saldach/ekspozycjach + reguły w <code class="text-amber-300">semantic_model</code> wymuszające filtr <code class="text-emerald-300">is_period_end = true</code>.</div>
+        </div>
+        <div class="p-1.5 rounded bg-slate-900 border border-fuchsia-800/70">
+          <div class="font-bold text-fuchsia-400">3. Brak Grupy Kapitałowej (GK) i RM</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: Domena <code class="text-amber-300">capital_groups_rm</code> z <code class="text-fuchsia-300">bridge_party_hierarchy</code> (Ultimate Parent, powiązania kapitałowe/osobowe) oraz <code class="text-amber-300">dim_rm</code>.</div>
+        </div>
+        <div class="p-1.5 rounded bg-slate-900 border border-sky-800/70">
+          <div class="font-bold text-sky-400">4. Zniekształcenia wielowalutowe (FX)</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: Każda tabela faktu posiada parę kolumn <code class="text-sky-300">amount_orig</code> + <code class="text-sky-300">amount_pln</code> + <code class="text-sky-300">amount_eur</code> wg kursu NBP EOD/transakcji.</div>
+        </div>
+        <div class="p-1.5 rounded bg-slate-900 border border-indigo-800/70">
+          <div class="font-bold text-indigo-400">5. Wyciek portfeli RM / Private / PII</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: <code class="text-indigo-300">SEG-RLS</code> (doradca widzi tylko swój portfel), separacja <code class="text-rose-300">party_identity</code> oraz izolacja <code class="text-red-300">RESTRICTED</code> (AML/Fraud/VIP).</div>
+        </div>
+        <div class="p-1.5 rounded bg-slate-900 border border-emerald-800/70">
+          <div class="font-bold text-emerald-400">6. Halucynacje na nieświeżych danych</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: Bramka <code class="text-emerald-300">prod_meta.dq_freshness</code> sprawdzana przez <code class="text-amber-300">AG-00</code> przed wygenerowaniem odpowiedzi i testy <code class="text-amber-300">genie_bench</code>.</div>
+        </div>
+        <div class="p-1.5 rounded bg-slate-900 border border-fuchsia-800/70">
+          <div class="font-bold text-fuchsia-400">7. Brak grafu powiązań</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: <code class="text-amber-300">network_360</code> + <code class="text-amber-300">relationship_graph</code>: typowane krawędzie (własność, role na produkcie, adres, kontakt, urządzenie, przepływy), closure własnościowe, komponenty spójne.</div>
+        </div>
+        <div class="p-1.5 rounded bg-slate-900 border border-sky-800/70">
+          <div class="font-bold text-sky-400">8. Brak rozpoznawania tożsamości</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: <code class="text-amber-300">party_resolution</code>: xref kluczy, match/merge z confidence, nie-klienci (UBO, zarząd, kontrahenci).</div>
+        </div>
+        <div class="p-1.5 rounded bg-slate-900 border border-rose-800/70">
+          <div class="font-bold text-rose-400">9. Brak profilu ryzyka per podmiot</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: <code class="text-amber-300">party_risk</code> → <code class="text-amber-300">mv_party_risk_360</code>: rating AML, PEP, sankcje, flagi fraud, należności fraudowe; poziomy T0/T1/T2.</div>
+        </div>
+        <div class="p-1.5 rounded bg-slate-900 border border-emerald-800/70">
+          <div class="font-bold text-emerald-400">10. Brak warstwy modelowania</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: <code class="text-amber-300">ml_features</code>: cechy point-in-time, etykiety, wyniki i rejestr modeli (MLflow), cechy sieciowe.</div>
+        </div>
+        <div class="p-1.5 rounded bg-slate-900 border border-amber-800/70">
+          <div class="font-bold text-amber-400">11. Sprawozdawczość, RODO i retencja</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: <code class="text-amber-300">regulatory_reporting</code> (wersje zamrożone), <code class="text-amber-300">consent_privacy</code>, <code class="text-amber-300">retention_privacy</code>: DSAR, crypto-shredding, retencja per klasa.</div>
+        </div>
+        <div class="p-1.5 rounded bg-slate-900 border border-indigo-800/70">
+          <div class="font-bold text-indigo-400">12. Niespójne kody i flagi</div>
+          <div class="text-slate-300 mt-0.5">Rozwiązanie: Jedna konwencja: segmenty ASCII, <code class="text-amber-300">is_period_end</code> / <code class="text-amber-300">is_latest_period</code>; Gold.bronze liczone z lineage Silver; poprawione SQL (fan-out, date_format).</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- ACTIVE LINEAGE STATUS BAR -->
+  <div id="lineage-bar" class="hidden bg-amber-950/90 border-b border-amber-500/60 px-3 py-1.5 text-[11px] text-amber-100">
+    <div class="max-w-[1960px] mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="flex flex-wrap items-center gap-1.5 font-mono">
+        <span class="px-1.5 py-0.5 rounded bg-amber-400 text-slate-950 font-sans font-extrabold text-[10px]">E2E LINEAGE</span>
+        <span id="lb-bronze" class="font-semibold text-orange-300"></span>
+        <span class="text-slate-400">→</span>
+        <span id="lb-silver" class="font-semibold text-sky-300"></span>
+        <span class="text-slate-400">→</span>
+        <span id="lb-gold" class="font-bold text-amber-300"></span>
+        <span class="text-slate-400">→</span>
+        <span id="lb-agent" class="font-bold text-indigo-300"></span>
+      </div>
+      <span id="lb-note" class="text-[10px] text-slate-300 font-mono"></span>
+    </div>
+  </div>
+
+  <!-- MAIN 4-LAYER MEDALLION ARCHITECTURE MATRIX -->
+  <main class="max-w-[1960px] mx-auto p-2 space-y-2">
+    <section class="grid grid-cols-1 lg:grid-cols-12 gap-2 items-stretch">
+
+      <!-- COL 1: prod_bronze (2 cols - 15 source systems) -->
+      <div class="lg:col-span-2 bg-slate-900/90 rounded-lg border border-orange-500/40 flex flex-col overflow-hidden">
+        <div class="bg-gradient-to-r from-orange-950 to-orange-900/90 text-white px-2.5 py-1.5 border-b border-orange-500/40 flex items-center justify-between">
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-orange-300 font-bold">1. RAW 1:1 (IMMUTABLE)</div>
+            <h2 class="text-[13px] font-extrabold font-mono text-white">prod_bronze</h2>
+          </div>
+          <span class="px-1.5 py-0.5 rounded bg-black/40 text-orange-200 border border-orange-500/30 text-[10px] font-mono">20 źródeł</span>
+        </div>
+        <div id="bronze-container" class="p-1.5 space-y-1 flex-1"></div>
+      </div>
+
+      <!-- COL 2: prod_silver (3 cols - 18 conformed domains) -->
+      <div class="lg:col-span-3 bg-slate-900/90 rounded-lg border border-sky-500/40 flex flex-col overflow-hidden">
+        <div class="bg-gradient-to-r from-sky-950 to-blue-900/90 text-white px-2.5 py-1.5 border-b border-sky-500/40 flex items-center justify-between">
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-sky-300 font-bold">2. CONFORMED / SCD2 / MDM / GK</div>
+            <h2 class="text-[13px] font-extrabold font-mono text-white">prod_silver</h2>
+          </div>
+          <span class="px-1.5 py-0.5 rounded bg-black/40 text-sky-200 border border-sky-500/30 text-[10px] font-mono">24 domen</span>
+        </div>
+        <div id="silver-container" class="p-1.5 space-y-1 flex-1"></div>
+      </div>
+
+      <!-- COL 3: prod_gold (5 cols - 20 business & risk domains) -->
+      <div class="lg:col-span-5 bg-slate-900/95 rounded-lg border-2 border-amber-400/70 flex flex-col overflow-hidden">
+        <div class="bg-gradient-to-r from-amber-900/95 via-amber-800/90 to-yellow-800/90 text-white px-2.5 py-1.5 border-b border-amber-400/50 flex flex-wrap items-center justify-between gap-1">
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-amber-200 font-bold">3. BUSINESS READY / STAR SCHEMA &amp; METRIC VIEWS</div>
+            <h2 class="text-[13px] font-extrabold font-mono text-white">prod_gold <span class="font-sans font-normal text-[10.5px] text-amber-200">(24/25 domen pod Genie + ml_features dla DS/MLflow)</span></h2>
+          </div>
+          <span class="px-1.5 py-0.5 rounded bg-black/40 text-amber-200 border border-amber-400/40 text-[10px] font-mono">25 domen</span>
+        </div>
+        <div id="gold-container" class="p-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 flex-1"></div>
+      </div>
+
+      <!-- COL 4: prod_meta (2 cols - 7 governance & Genie modules) -->
+      <div class="lg:col-span-2 bg-slate-900/90 rounded-lg border border-emerald-500/40 flex flex-col overflow-hidden">
+        <div class="bg-gradient-to-r from-emerald-950 to-teal-900/90 text-white px-2.5 py-1.5 border-b border-emerald-500/40 flex items-center justify-between">
+          <div>
+            <div class="text-[9px] uppercase tracking-wider text-emerald-300 font-bold">4. GOVERNANCE &amp; GENIE ENGINE</div>
+            <h2 class="text-[13px] font-extrabold font-mono text-white">prod_meta</h2>
+          </div>
+          <span class="px-1.5 py-0.5 rounded bg-black/40 text-emerald-200 border border-emerald-500/30 text-[10px] font-mono">11 modułów</span>
+        </div>
+        <div id="meta-container" class="p-1.5 space-y-1 flex-1 flex flex-col justify-between"></div>
+      </div>
+
+    </section>
+
+    <!-- BOTTOM SECTION: 100% GENIE AGENTS MATRIX (AG-00 + AG-01..AG-13) & 4-COL INSPECTOR -->
+    <section class="bg-slate-900/95 rounded-lg border border-indigo-500/50 shadow-xl overflow-hidden">
+      <div class="bg-gradient-to-r from-slate-950 via-indigo-950 to-slate-950 text-white px-3 py-1.5 border-b border-indigo-500/40 flex flex-wrap items-center justify-between gap-2">
+        <div class="flex items-center gap-2">
+          <span class="px-1.5 py-0.5 rounded bg-indigo-500 text-white font-bold text-[10px] uppercase">Warstwa AI BI</span>
+          <h2 class="text-[13px] font-extrabold">
+            Pełne Pokrycie Agentami Genie: <span class="text-amber-400 font-mono">AG-00 Master Router</span> + <span class="text-indigo-300 font-mono">AG-01 .. AG-13</span> (24/25 Domen Gold • Wszystkie Segmenty i Etapy)
+          </h2>
+        </div>
+        <span class="text-[10px] text-indigo-200 font-mono">Kliknij agenta lub domenę Gold, aby prześledzić lineage i reguły anty-halucynacyjne</span>
+      </div>
+
+      <!-- 11 Agent Cards Strip -->
+      <div id="agents-strip" class="p-2 grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-1.5 bg-slate-950/80 border-b border-slate-800"></div>
+
+      <!-- 4-Column Agent Blueprint Inspector -->
+      <div id="agent-spec-panel" class="p-2.5 bg-slate-900"></div>
+    </section>
+  </main>
+
+  <script>
+    // =========================================================================
+    // ENTERPRISE BANKING DATA MODEL:
+    // 20 Bronze | 24 Silver | 25 Gold | 11 Meta | 14 Genie Agents (AG-00..AG-13)
+    // =========================================================================
+    // ENTERPRISE BANKING DATA MODEL: 20 Bronze | 24 Silver | 25 Gold | 11 Meta | 14 Genie Agents (AG-00..AG-13)
+    // Konwencje: segment_code ASCII DET/MSP/KOR/PRI/JST; flagi okresu is_period_end / is_latest_period; Gold.bronze = suma Silver.bronze
+    const bronzeData = [
+      {"id":"cbs_retail","name":"cbs_retail","desc":"Core Detal & MŚP: ROR, lokaty, kredyty got./hipo"},
+      {"id":"cbs_corpo","name":"cbs_corpo","desc":"Core Korpo/CIB & JST: limity, faktoring, cash pooling"},
+      {"id":"cms_cards","name":"cms_cards","desc":"Card Mgmt: autoryzacje, rozliczenia, tokeny, chargeback"},
+      {"id":"crm_rm","name":"crm_rm","desc":"CRM & RM Workbench: grupy kapitałowe, portfele RM, leady"},
+      {"id":"los_uw","name":"los_uw","desc":"Loan Origination & Underwriting: wnioski, rating, decyzje"},
+      {"id":"payments_hub","name":"payments_hub","desc":"ELIXIR, Express, BLIK, SEPA, SWIFT MT/MX (ISO20022)"},
+      {"id":"trade_fin","name":"trade_fin","desc":"Gwarancje bankowe, akredytywy (LC), inkaso dokumentowe"},
+      {"id":"wealth_pb","name":"wealth_pb","desc":"Private Banking & BM: TFI, obligacje, struktury, doradztwo","tags":["RESTRICTED"]},
+      {"id":"col_restr","name":"col_restr_sys","desc":"Early Warning, Windykacja Soft/Hard, Restrukturyzacja, Egzekucja"},
+      {"id":"digital_ch","name":"digital_channels","desc":"Mobile, iPKO/CorpoNet, OpenBanking PSD2, logi sesji"},
+      {"id":"voc_cc","name":"voc_contact_ctr","desc":"Contact Center, IVR, czaty, ankiety NPS/CSAT, reklamacje"},
+      {"id":"aml_sanct","name":"aml_screening","desc":"Sankcje, listy PEP, alerty AML, raportowanie GIIF","tags":["RESTRICTED"]},
+      {"id":"fraud_eng","name":"fraud_engine","desc":"Sygnały antyfraudowe, biometria behawioralna, urządzenia","tags":["RESTRICTED"]},
+      {"id":"gl_ftp_tr","name":"gl_ftp_treasury","desc":"Księga główna, FTP, płynność LCR/NSFR, rynki FX/IR"},
+      {"id":"ext_reg","name":"ext_bik_krd_krs","desc":"BIK, BIG/KRD, KRS, CEIDG, CRBR (beneficjenci rzeczywiści), REGON, TERYT/PRG (adresy), Biała Lista VAT, wyceny"},
+      {"id":"kyc_cdd","name":"kyc_cdd_onboarding","desc":"KYC/CDD/EDD, weryfikacja tożsamości, dokumenty, ocena ryzyka AML klienta","tags":["RESTRICTED"]},
+      {"id":"consent_gdpr","name":"consent_privacy","desc":"Zgody RODO/marketing, preferencje kontaktu, wnioski DSAR, rejestr przetwarzania"},
+      {"id":"insurance_ba","name":"insurance_bancass","desc":"Bancassurance: polisy, składki, szkody, ubezpieczenia kredytów i kart"},
+      {"id":"leasing_fact","name":"leasing_factoring_sub","desc":"Spółki zależne: leasing, faktoring — umowy, przedmioty, rozliczenia"},
+      {"id":"hr_access","name":"hr_access_audit","desc":"HR, struktura org., uprawnienia systemowe, logi dostępu (insider fraud, SoD)","tags":["RESTRICTED"]}
+    ];
+
+    const silverData = [
+      {"id":"reference","name":"reference","entities":["ref_currency","ref_fx_rate_nbp","ref_branch_region","ref_calendar"],"tags":["MASTER"],"bronze":["gl_ftp_tr","cbs_retail"]},
+      {"id":"party_master","name":"party_master","entities":["party_core","party_segment_hist","party_lifecycle_state","party_kyc"],"tags":["SCD2","SEG-RLS"],"bronze":["crm_rm","cbs_retail","cbs_corpo","ext_reg","kyc_cdd"]},
+      {"id":"party_identity","name":"party_identity","entities":["party_pii","party_pesel_nip","party_address_contact"],"tags":["SCD2","PII","RESTRICTED"],"bronze":["crm_rm","cbs_retail","cbs_corpo"]},
+      {"id":"capital_groups","name":"capital_groups","entities":["capital_group_header","party_hierarchy_link","beneficial_owner_ubo","rm_assignment","connected_client_group"],"tags":["SCD2","SEG-RLS"],"bronze":["crm_rm","ext_reg","cbs_corpo"]},
+      {"id":"product_catalog","name":"product_catalog","entities":["prod_definition","prod_pricing_margin","prod_regulatory_map"],"tags":["SCD2"],"bronze":["cbs_retail","cbs_corpo","wealth_pb"]},
+      {"id":"deposits_accounts","name":"deposits_accounts","entities":["acct_deposit","acct_balance_eod","acct_interest_accrual","cash_pool_structure"],"tags":["SCD2","CDC"],"bronze":["cbs_retail","cbs_corpo"]},
+      {"id":"lending_leasing","name":"lending_leasing","entities":["loan_contract","loan_tranche_limit","loan_schedule","collateral_registry"],"tags":["SCD2"],"bronze":["cbs_retail","cbs_corpo","los_uw","leasing_fact"]},
+      {"id":"trade_finance","name":"trade_finance","entities":["guarantee_contract","letter_of_credit","tf_commission_event"],"tags":["SCD2"],"bronze":["trade_fin","cbs_corpo"]},
+      {"id":"wealth_assets","name":"wealth_assets","entities":["investment_portfolio","security_holding_eod","wealth_order_txn","advisory_mandate"],"tags":["SCD2","RESTRICTED"],"bronze":["wealth_pb","cbs_retail"]},
+      {"id":"cards","name":"cards","entities":["card_contract","card_token","card_auth_cleared","card_dispute"],"tags":["CDC"],"bronze":["cms_cards","cbs_retail","cbs_corpo"]},
+      {"id":"payments","name":"payments","entities":["payment_order","payment_settlement","swift_mx_message","standing_order"],"tags":["CDC","SLA <15m"],"bronze":["payments_hub","cbs_retail","cbs_corpo"]},
+      {"id":"sales_origination","name":"sales_origination","entities":["lead_opportunity","credit_application","underwriting_decision","campaign_touch"],"tags":["SCD2"],"bronze":["crm_rm","los_uw"]},
+      {"id":"interactions_voc","name":"interactions_voc","entities":["digital_session","rm_meeting_log","cc_interaction","survey_nps_csat","complaint_case"],"tags":["CDC"],"bronze":["digital_ch","voc_cc","crm_rm"]},
+      {"id":"credit_risk_ifrs9","name":"credit_risk_ifrs9","entities":["pd_lgd_ead_model","ifrs9_stage_ecl","ews_trigger_signal","dpd_delinquency","ext_debt_bik_krd"],"tags":["SCD2","T+1"],"bronze":["cbs_retail","cbs_corpo","los_uw","ext_reg"]},
+      {"id":"col_restructuring","name":"col_restructuring","entities":["collection_case","forbearance_measure","restructuring_agreement","legal_enforcement","writeoff_recovery"],"tags":["SCD2","T+1"],"bronze":["col_restr","cbs_retail","cbs_corpo","ext_reg"]},
+      {"id":"finance_ftp","name":"finance_ftp","entities":["gl_journal_entry","ftp_transfer_price","cost_allocation_mpk","segment_pnl_driver"],"tags":["T+1"],"bronze":["gl_ftp_tr","cbs_retail","cbs_corpo"]},
+      {"id":"treasury_alm","name":"treasury_alm","entities":["liquidity_gap_hqla","fx_position_book","ir_sensitivity_bpv"],"tags":["T+1"],"bronze":["gl_ftp_tr"]},
+      {"id":"fincrime_ops","name":"fincrime_ops","entities":["aml_alert_sar","sanction_screening","fraud_case_loss","insider_access_alert"],"tags":["RESTRICTED","SLA <15m"],"bronze":["aml_sanct","fraud_eng","los_uw","voc_cc","hr_access"]},
+      {"id":"process_ops","name":"process_ops","entities":["bpm_process_event","bpm_sla_incident","case_turnaround"],"tags":["CDC"],"bronze":["los_uw","voc_cc","col_restr"]},
+      {"id":"party_resolution","name":"party_resolution","entities":["party_xref","party_match_candidate","nonclient_party","party_merge_log"],"tags":["SCD2","SEG-RLS"],"bronze":["crm_rm","cbs_retail","cbs_corpo","payments_hub","ext_reg","kyc_cdd"]},
+      {"id":"relationship_graph","name":"relationship_graph","entities":["rel_edge","ownership_link","representation_link","contract_party_role","payment_counterparty","address_std","contact_point_token","device_fingerprint"],"tags":["SCD2","BITEMPORAL","PII","RESTRICTED"],"bronze":["crm_rm","cbs_retail","cbs_corpo","cms_cards","trade_fin","payments_hub","digital_ch","fraud_eng","ext_reg"]},
+      {"id":"party_risk","name":"party_risk","entities":["party_risk_profile","pep_sanction_status","fraud_party_flag","fraud_receivable","internal_watchlist"],"tags":["SCD2","RESTRICTED","T+1"],"bronze":["aml_sanct","fraud_eng","kyc_cdd","col_restr","cbs_retail","cbs_corpo"]},
+      {"id":"insurance_bancass","name":"insurance_bancass","entities":["policy_contract","premium_event","insurance_claim","credit_insurance_link"],"tags":["SCD2"],"bronze":["insurance_ba","cbs_retail"]},
+      {"id":"consent_privacy","name":"consent_privacy","entities":["consent_record","contact_preference","dsar_erasure_log","retention_policy_map"],"tags":["SCD2","PII"],"bronze":["consent_gdpr","crm_rm","digital_ch"]}
+    ];
+
+    const goldData = [
+      {"id":"customer_360","agent":"AG-01","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["dim_customer","fct_customer_lifecycle","mv_customer_360"],"silver":["party_master","deposits_accounts","lending_leasing","wealth_assets"],"bronze":["crm_rm","cbs_retail","cbs_corpo","ext_reg","kyc_cdd","los_uw","leasing_fact","wealth_pb"],"tags":["SEG-RLS"]},
+      {"id":"capital_groups_rm","agent":"AG-01","segs":["MŚP","KOR","PRI","JST"],"objects":["dim_capital_group","dim_rm","bridge_party_hierarchy","mv_group_exposure_360","bridge_beneficial_owner","agg_connected_clients_exposure"],"silver":["capital_groups","party_master","lending_leasing"],"bronze":["crm_rm","ext_reg","cbs_corpo","cbs_retail","kyc_cdd","los_uw","leasing_fact"],"tags":["SEG-RLS"]},
+      {"id":"customer_experience","agent":"AG-02","segs":["DET","MŚP","KOR","PRI"],"objects":["fct_nps_response","fct_csat_response","fct_complaint","agg_nps_monthly","mv_customer_experience"],"silver":["interactions_voc","party_master"],"bronze":["digital_ch","voc_cc","crm_rm","cbs_retail","cbs_corpo","ext_reg","kyc_cdd"],"tags":[]},
+      {"id":"sales_origination","agent":"AG-03","segs":["DET","MŚP","KOR","PRI"],"objects":["fct_lead","fct_credit_application","fct_product_sale","agg_conversion_funnel","mv_sales_performance"],"silver":["sales_origination","product_catalog","party_master"],"bronze":["crm_rm","los_uw","cbs_retail","cbs_corpo","wealth_pb","ext_reg","kyc_cdd"],"tags":["SEG-RLS"]},
+      {"id":"channels","agent":"AG-03","segs":["DET","MŚP","KOR","PRI"],"objects":["fct_digital_interaction","fct_branch_rm_visit","fct_contact_center","agg_channel_usage","mv_channel_performance"],"silver":["interactions_voc","reference","party_master"],"bronze":["digital_ch","voc_cc","crm_rm","gl_ftp_tr","cbs_retail","cbs_corpo","ext_reg","kyc_cdd"],"tags":[]},
+      {"id":"deposits","agent":"AG-04","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["fct_deposit_balance_daily [SNP]","fct_deposit_transaction","agg_deposit_portfolio"],"silver":["deposits_accounts","product_catalog","party_master"],"bronze":["cbs_retail","cbs_corpo","wealth_pb","crm_rm","ext_reg","kyc_cdd"],"tags":["SNP","SEG-RLS"]},
+      {"id":"wealth_private","agent":"AG-04","segs":["PRI","DET"],"objects":["fct_aum_position_daily [SNP]","fct_investment_txn","agg_wealth_mandate","mv_private_banking"],"silver":["wealth_assets","deposits_accounts","party_master"],"bronze":["wealth_pb","cbs_retail","cbs_corpo","crm_rm","ext_reg","kyc_cdd"],"tags":["SNP","RESTRICTED","SEG-RLS"]},
+      {"id":"loans_leasing","agent":"AG-05","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["fct_loan_exposure_daily [SNP]","fct_repayment","agg_loan_portfolio","mv_loan_performance","fct_collateral_position_daily [SNP]","agg_ltv_portfolio"],"silver":["lending_leasing","product_catalog","capital_groups"],"bronze":["cbs_retail","cbs_corpo","los_uw","leasing_fact","wealth_pb","crm_rm","ext_reg"],"tags":["SNP","SEG-RLS"]},
+      {"id":"trade_finance","agent":"AG-05","segs":["MŚP","KOR","JST"],"objects":["fct_guarantee_lc_daily [SNP]","fct_trade_fin_event","agg_offbalance_exposure"],"silver":["trade_finance","capital_groups","product_catalog"],"bronze":["trade_fin","cbs_corpo","crm_rm","ext_reg","cbs_retail","wealth_pb"],"tags":["SNP","SEG-RLS"]},
+      {"id":"cards","agent":"AG-06","segs":["DET","MŚP","KOR","PRI"],"objects":["fct_card_transaction","fct_card_lifecycle","agg_card_usage"],"silver":["cards","product_catalog","party_master"],"bronze":["cms_cards","cbs_retail","cbs_corpo","wealth_pb","crm_rm","ext_reg","kyc_cdd"],"tags":[]},
+      {"id":"payments","agent":"AG-06","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["fct_payment","fct_swift_fx_transfer","fct_payment_failure","agg_payments_daily"],"silver":["payments","deposits_accounts","reference"],"bronze":["payments_hub","cbs_retail","cbs_corpo","gl_ftp_tr"],"tags":["SLA <15m"]},
+      {"id":"credit_risk_ifrs9","agent":"AG-07","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["fct_risk_exposure [SNP]","fct_ews_signal","fct_default_event","fct_impairment_ecl","mv_credit_risk","fct_external_debt [SNP]"],"silver":["credit_risk_ifrs9","lending_leasing","capital_groups"],"bronze":["cbs_retail","cbs_corpo","los_uw","ext_reg","leasing_fact","crm_rm"],"tags":["SNP","T+1"]},
+      {"id":"collections_restructuring","agent":"AG-08","segs":["DET","MŚP","KOR","PRI"],"objects":["fct_collection_case","fct_forbearance_restructuring","fct_legal_enforcement","fct_recovery","mv_restructuring_collections"],"silver":["col_restructuring","credit_risk_ifrs9","lending_leasing"],"bronze":["col_restr","cbs_retail","cbs_corpo","ext_reg","los_uw","leasing_fact"],"tags":["T+1","SEG-RLS"]},
+      {"id":"finance_ftp","agent":"AG-09","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["fct_gl_balance [SNP]","fct_pnl_ftp","fct_cost_allocation","mv_segment_profitability"],"silver":["finance_ftp","reference","product_catalog"],"bronze":["gl_ftp_tr","cbs_retail","cbs_corpo","wealth_pb"],"tags":["SNP","T+1"]},
+      {"id":"treasury","agent":"AG-09","segs":["KOR","PRI","JST"],"objects":["fct_liquidity_lcr_nsfr [SNP]","fct_fx_position [SNP]","fct_interest_rate_gap"],"silver":["treasury_alm","finance_ftp","reference"],"bronze":["gl_ftp_tr","cbs_retail","cbs_corpo"],"tags":["SNP","T+1"]},
+      {"id":"aml_compliance","agent":"AG-10","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["fct_aml_alert","fct_aml_case_sar","fct_sanction_screening","mv_aml_kpi","dim_party_aml_risk","fct_edd_review"],"silver":["fincrime_ops","payments","capital_groups","party_risk"],"bronze":["aml_sanct","fraud_eng","los_uw","voc_cc","hr_access","payments_hub","cbs_retail","cbs_corpo","crm_rm","ext_reg","kyc_cdd","col_restr"],"tags":["RESTRICTED","SLA <15m"]},
+      {"id":"fraud","agent":"AG-10","segs":["DET","MŚP","KOR","PRI"],"objects":["fct_fraud_alert","fct_fraud_case","fct_fraud_loss","mv_fraud_kpi","fct_fraud_receivable [SNP]","fct_insider_access_alert"],"silver":["fincrime_ops","cards","payments","party_risk"],"bronze":["aml_sanct","fraud_eng","los_uw","voc_cc","hr_access","cms_cards","cbs_retail","cbs_corpo","payments_hub","kyc_cdd","col_restr"],"tags":["RESTRICTED","SLA <15m","SNP"]},
+      {"id":"operations","agent":"AG-10","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["fct_process_event","fct_sla_turnaround","fct_operational_incident","mv_operational_efficiency"],"silver":["process_ops","sales_origination","col_restructuring"],"bronze":["los_uw","voc_cc","col_restr","crm_rm","cbs_retail","cbs_corpo","ext_reg"],"tags":[]},
+      {"id":"shared_dim","agent":"ALL AGENTS","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["dim_date","dim_segment","dim_lifecycle_stage","dim_product","dim_branch","dim_channel","dim_currency","dim_relationship_type","dim_party_role_type"],"silver":["reference","party_master","product_catalog"],"bronze":["gl_ftp_tr","cbs_retail","crm_rm","cbs_corpo","ext_reg","kyc_cdd","wealth_pb"],"tags":["MASTER"]},
+      {"id":"security_governance","agent":"ALL AGENTS","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["dim_rm_entitlement_rls","vw_masked_party_lookup","agg_data_freshness_gate","dim_access_purpose_abac","fct_graph_access_audit"],"silver":["party_identity","capital_groups"],"bronze":["crm_rm","cbs_retail","cbs_corpo","ext_reg"],"tags":["PII","SEG-RLS"]},
+      {"id":"insurance_bancass","agent":"AG-04","segs":["DET","MŚP","KOR","PRI"],"objects":["fct_policy_portfolio_daily [SNP]","fct_insurance_claim","agg_bancass_penetration","mv_bancassurance"],"silver":["insurance_bancass","product_catalog","party_master"],"bronze":["insurance_ba","cbs_retail","cbs_corpo","wealth_pb","crm_rm","ext_reg","kyc_cdd"],"tags":["SNP"]},
+      {"id":"regulatory_reporting","agent":"AG-13","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["fct_reg_report_line [SNP]","fct_rwa_capital [SNP]","agg_large_exposures_connected","fct_reg_submission_log","mv_regulatory_kpi"],"silver":["credit_risk_ifrs9","lending_leasing","capital_groups","treasury_alm","finance_ftp","reference"],"bronze":["cbs_retail","cbs_corpo","los_uw","ext_reg","leasing_fact","crm_rm","gl_ftp_tr"],"tags":["SNP","T+1"]},
+      {"id":"consent_privacy","agent":"AG-13","segs":["DET","MŚP","KOR","PRI"],"objects":["fct_consent_status","fct_dsar_request","agg_consent_coverage","mv_privacy_kpi"],"silver":["consent_privacy","party_master"],"bronze":["consent_gdpr","crm_rm","digital_ch","cbs_retail","cbs_corpo","ext_reg","kyc_cdd"],"tags":["PII"]},
+      {"id":"network_360","agent":"AG-12","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["dim_graph_node","fct_graph_edge","bridge_ownership_closure","agg_party_flow_edge","dim_network_component","mv_party_risk_360"],"silver":["relationship_graph","party_resolution","party_risk","capital_groups","party_master"],"bronze":["crm_rm","cbs_retail","cbs_corpo","cms_cards","trade_fin","payments_hub","digital_ch","fraud_eng","ext_reg","kyc_cdd","aml_sanct","col_restr"],"tags":["RESTRICTED","ABAC","T+1"]},
+      {"id":"ml_features","agent":"DS / MLflow","segs":["DET","MŚP","KOR","PRI","JST"],"objects":["ft_party_features_pit","ft_account_features_pit","ft_network_features_pit","fct_model_label","fct_model_score","dim_model_registry"],"silver":["party_master","party_risk","relationship_graph","credit_risk_ifrs9","payments","cards","deposits_accounts"],"bronze":["crm_rm","cbs_retail","cbs_corpo","ext_reg","kyc_cdd","aml_sanct","fraud_eng","col_restr","cms_cards","trade_fin","payments_hub","digital_ch","los_uw"],"tags":["PIT","RESTRICTED"]}
+    ];
+
+    const metaData = [
+      {"name":"dictionary","badge":"Semantyka","desc":"Słownik pojęć bankowych; kody segmentów ASCII (DET/MSP/KOR/PRI/JST), typy relacji grafu, role stron na produkcie, EWS, Forbearance, NPL, FTP."},
+      {"name":"semantic_model","badge":"Metric Views","desc":"Formuły KPI, reguły JOIN, blokada sumowania snapshotów [SNP] oraz przeliczenia FX (orig/PLN/EUR)."},
+      {"name":"dq_freshness","badge":"SLA Gates","desc":"Kontrola terminowości wsadów T+1 i strumieni <15m; blokuje odpowiedzi agentów przy opóźnieniu."},
+      {"name":"security_rls","badge":"RBAC / ABAC","desc":"RBAC/ABAC: filtry portfelowe RM (SEG-RLS), dostęp celowościowy (case_id), poziomy T0/T1/T2, maskowanie PII, izolacja PB/AML/Fraud/HR."},
+      {"name":"genie_bench","badge":"Testy SQL","desc":"Pytania wzorcowe dla 5 segmentów i 8 etapów cyklu życia, 13 agentów + testy regresji i poprawności łączeń grafu."},
+      {"name":"agent_registry","badge":"Routing","desc":"Mapa kompetencji AG-00..AG-13, progi pewności routera, dekompozycja multi-agentowa."},
+      {"name":"audit_logs","badge":"Audyt AI","desc":"Ślad audytowy AI (prompt, rola, SQL, czas, ocena) oraz ślad przeglądania grafu: kto, który węzeł, ile przeskoków, w jakiej sprawie."},
+      {"name":"graph_rules","badge":"Graf","desc":"Typy i progi krawędzi (kontrola ≥50%, wpływ znaczący, powiązanie gospodarcze wg CRR), confidence, huby (adresy wirtualne, oddziały), limit stopnia i głębokości."},
+      {"name":"reg_calendar_freeze","badge":"Sprawozdawczość","desc":"Kalendarz raportowy KNF/NBP/GIIF, wersje zamrożone (report_version), korekty i restatement."},
+      {"name":"retention_privacy","badge":"RODO / Retencja","desc":"Retencja per klasa danych (AML, kredyt, marketing), tokenizacja i crypto-shredding w Bronze, obsługa DSAR."},
+      {"name":"data_contracts_dq","badge":"Jakość","desc":"Kontrakty danych i właściciele domen; reguły DQ: kompletność, unikalność, integralność referencyjna; jakość łączeń tożsamości."}
+    ];
+
+    const agentsData = [
+      {"id":"AG-00","name":"Master Router & Gatekeeper","domains":["ALL (AG-01 .. AG-13)"],"restricted":false,"objectsAndJoins":["Orkiestrator nadrzędny nad 13 wyspecjalizowanymi przestrzeniami Genie (AG-01..AG-13) oraz bramką prod_meta.dq_freshness.","Rozpoznaje segment (Detal, MŚP, Korpo, Private, JST) oraz etap cyklu życia (Akwizycja → Servicing → EWS → Windykacja → Restrukturyzacja → Egzekucja).","Dla pytań wielodomenowych (np. „wpływ restrukturyzacji w MŚP na wynik FTP i rezerwy ECL”) łączy wyniki z AG-07, AG-08 i AG-09."],"kpis":["Intent & Segment Routing Precision > 97% (weryfikowane w genie_bench)","SLA Freshness Gate = Blokada halucynacji gdy opóźnienie ETL > próg SLA","Cross-Domain Synthesis = Łączenie po kluczach shared_dim (party_sk, capital_group_sk, month_key)"],"guardrails":"Zawsze weryfikuj uprawnienia użytkownika (RBAC + SEG-RLS) przed przekierowaniem do AG-04 (Private) lub AG-10 (AML/Fraud). Jeśli pytanie nie precyzuje segmentu lub waluty, wymuś podział po dim_segment i raportuj w PLN.","sampleQ":"Porównaj udział ekspozycji w restrukturyzacji (Forbearance) oraz wynik FTP między segmentem MŚP a Korporacyjnym na koniec ostatniego miesiąca.","goldenSql":"-- Orkiestracja AG-08 (Restrukturyzacja) + AG-09 (Finanse/FTP) po dim_segment:\nWITH rest AS (\n  SELECT s.segment_code, SUM(r.restructured_exposure_pln) AS restr_pln\n  FROM prod_gold.collections_restructuring.mv_restructuring_collections r\n  JOIN prod_gold.shared_dim.dim_segment s ON r.segment_key = s.segment_key\n  WHERE r.is_period_end = true AND r.reporting_month = DATE_TRUNC('month', ADD_MONTHS(CURRENT_DATE(), -1))\n  GROUP BY 1\n),\nfin AS (\n  SELECT s.segment_code, SUM(f.net_profit_after_ftp_pln) AS net_ftp_pln\n  FROM prod_gold.finance_ftp.mv_segment_profitability f\n  JOIN prod_gold.shared_dim.dim_segment s ON f.segment_key = s.segment_key\n  WHERE f.reporting_month = DATE_TRUNC('month', ADD_MONTHS(CURRENT_DATE(), -1))\n  GROUP BY 1\n)\nSELECT rest.segment_code, ROUND(rest.restr_pln/1e6, 2) AS restr_mln_pln, ROUND(fin.net_ftp_pln/1e6, 2) AS ftp_profit_mln_pln\nFROM rest JOIN fin USING (segment_code) WHERE rest.segment_code IN ('MSP', 'KOR');"},
+      {"id":"AG-01","name":"Klient 360, GK & RM","domains":["customer_360","capital_groups_rm","shared_dim"],"restricted":false,"objectsAndJoins":["Obiekty: mv_customer_360, dim_customer, fct_customer_lifecycle, mv_group_exposure_360, dim_capital_group, dim_rm, bridge_party_hierarchy.","HIERARCHIA GK: Dla MŚP i Korpo łącz klientów przez bridge_party_hierarchy (is_current = true) do ultimate_parent_group_sk, aby uniknąć podwójnego liczenia zaangażowania Grupy Kapitałowej.","SEG-RLS: Doradca RM widzi wyłącznie przypisane portfele (dim_rm_entitlement_rls)."],"kpis":["Zaangażowanie Grupy Kapitałowej (Total Group Exposure) = Suma ekspozycji wszystkich podmiotów powiązanych kapitałowo i osobowo","Retencja & Churn wg Etapu Życia = Przejścia w fct_customer_lifecycle (Onboarding → Active → At-Risk → Churned)","Share of Wallet (SoW %) = Produkty aktywne w banku / Szacowany potencjał klienta"],"guardrails":"Nigdy nie sumuj zaangażowania na poziomie NIP bez opcji agregacji do Grupy Kapitałowej w segmencie Korpo/CIB. Brak dostępu do surowego PESEL/adresu z party_identity. Liczbę spółek licz w osobnym podzapytaniu — nie sumuj miar grupy po złączeniu z bridge_party_hierarchy (fan-out).","sampleQ":"Pokaż 10 największych Grup Kapitałowych w segmencie Korpo wraz z liczbą spółek zależnych i łącznym zaangażowaniem (PLN).","goldenSql":"SELECT g.capital_group_name, rm.rm_full_name, mem.subsidiaries_cnt,\n       ROUND(m.total_exposure_pln/1e6, 2) AS group_exposure_mln_pln\nFROM prod_gold.capital_groups_rm.mv_group_exposure_360 m  -- ziarno: 1 wiersz = grupa x okres\nJOIN prod_gold.capital_groups_rm.dim_capital_group g ON m.capital_group_sk = g.capital_group_sk\nJOIN prod_gold.capital_groups_rm.dim_rm rm ON g.lead_rm_sk = rm.rm_sk\nJOIN (SELECT capital_group_sk, COUNT(DISTINCT party_sk) AS subsidiaries_cnt\n      FROM prod_gold.capital_groups_rm.bridge_party_hierarchy WHERE is_current = true GROUP BY 1) mem\n  ON mem.capital_group_sk = g.capital_group_sk\nWHERE m.is_latest_period = true AND m.segment_code = 'KOR'\nORDER BY group_exposure_mln_pln DESC LIMIT 10;"},
+      {"id":"AG-02","name":"CX, VoC & Reklamacje","domains":["customer_experience","shared_dim"],"restricted":false,"objectsAndJoins":["Obiekty: mv_customer_experience, agg_nps_monthly, fct_nps_response, fct_csat_response, fct_complaint.","JOIN: Łącz z dim_segment (DET/MŚP/KOR/PRI), dim_channel, dim_product oraz dim_lifecycle_stage (np. reklamacje po windykacji lub restrukturyzacji)."],"kpis":["tNPS / rNPS = ((Promotorzy [9-10] - Krytycy [0-6]) / Liczba odpowiedzi) * 100","FCR (First Contact Resolution %) = Reklamacje/zgłoszenia zamknięte przy pierwszym kontakcie * 100","SLA Reklamacji UOKiK/KNF % = Reklamacje rozpatrzone <= 30 dni kalendarzowych * 100"],"guardrails":"Zawsze podawaj liczebność próby (response_count) obok wyniku NPS. Wykluczaj ankiety testowe i pracowników banku.","sampleQ":"Jak kształtuje się NPS relacyjny i średni czas rozpatrzenia reklamacji w podziale na Detal, MŚP, Korpo i Private?","goldenSql":"SELECT s.segment_name, ROUND(AVG(m.nps_score), 1) AS avg_nps, SUM(m.response_count) AS responses,\n       ROUND(AVG(m.avg_complaint_resolution_days), 1) AS avg_res_days\nFROM prod_gold.customer_experience.mv_customer_experience m\nJOIN prod_gold.shared_dim.dim_segment s ON m.segment_key = s.segment_key\nWHERE m.year_month >= date_format(ADD_MONTHS(CURRENT_DATE(), -3), 'yyyy-MM')\nGROUP BY s.segment_name ORDER BY avg_nps DESC;"},
+      {"id":"AG-03","name":"Sprzedaż, UW & Kanały","domains":["sales_origination","channels","shared_dim"],"restricted":false,"objectsAndJoins":["Obiekty: mv_sales_performance, agg_conversion_funnel, fct_lead, fct_credit_application, fct_product_sale, mv_channel_performance, agg_channel_usage, fct_digital_interaction, fct_branch_rm_visit, fct_contact_center.","ETAPY: Pełny lejek od Leada → Wniosku kredytowego (LOS) → Decyzji Underwriting (Approval Rate) → Uruchomienia produktu."],"kpis":["Underwriting Approval Rate % = Decyzje pozytywne / Wszystkie kompletne wnioski kredytowe * 100","Time-to-Yes (TTX) = Mediana czasu od złożenia wniosku do wiążącej decyzji kredytowej (w godzinach/dniach)","Digital Adoption % = Klienci aktywni w Mobile/CorpoNet / Wszyscy aktywni klienci segmentu * 100"],"guardrails":"Rozróżniaj kwotę wnioskowaną (requested_amount_pln) od kwoty uruchomionej (disbursed_amount_pln).","sampleQ":"Pokaż wskaźnik akceptacji wniosków kredytowych (Approval Rate) i medianę czasu decyzji (Time-to-Yes) w MŚP i Korpo.","goldenSql":"SELECT s.segment_name, p.product_family, COUNT(*) AS apps_cnt,\n       ROUND(AVG(CASE WHEN a.decision_status = 'APPROVED' THEN 100.0 ELSE 0.0 END), 1) AS approval_pct,\n       ROUND(PERCENTILE_APPROX(a.time_to_decision_hours, 0.5), 1) AS median_ttx_hours\nFROM prod_gold.sales_origination.fct_credit_application a\nJOIN prod_gold.shared_dim.dim_segment s ON a.segment_key = s.segment_key\nJOIN prod_gold.shared_dim.dim_product p ON a.product_key = p.product_key\nWHERE s.segment_code IN ('MSP', 'KOR') AND a.application_date >= ADD_MONTHS(CURRENT_DATE(), -6)\nGROUP BY 1, 2 ORDER BY apps_cnt DESC;"},
+      {"id":"AG-04","name":"Depozyty, Wealth & Bancassurance","domains":["deposits","wealth_private","shared_dim","insurance_bancass"],"restricted":true,"objectsAndJoins":["Obiekty: agg_deposit_portfolio, fct_deposit_balance_daily [SNP], fct_deposit_transaction, mv_private_banking, agg_wealth_mandate, fct_aum_position_daily [SNP], fct_investment_txn.","UWAGA [SNP]: Tabele sald dziennych i AuM to snapshoty – filtruj na is_period_end = true lub konkretną datę!","RESTRICTED: Dostęp do wealth_private chroniony SEG-RLS dla doradców Private Banking.","Bancassurance: fct_policy_portfolio_daily [SNP], fct_insurance_claim, mv_bancassurance; polisy łączone z kredytem przez credit_insurance_link."],"kpis":["Total Client Assets (AuM + Depozyty EOP) = Salda depozytowe + Wycena aktywów inwestycyjnych (TFI, obligacje, struktury)","Net New Money (NNM) = Napływy netto środków nowych klientów i obecnych portfeli Private","Udział CASA % = Rachunki bieżące i oszczędnościowe / Depozyty ogółem * 100"],"guardrails":"Nigdy nie sumuj sald fct_deposit_balance_daily ani fct_aum_position_daily po wielu dniach! Waluty obce raportuj po przeliczeniu na PLN (eop_balance_pln) oraz w walucie bazowej portfela.","sampleQ":"Jaka jest wartość depozytów (CASA vs Terminowe) oraz aktywów AuM w segmencie Private Banking na koniec ostatniego miesiąca?","goldenSql":"SELECT d.year_month, SUM(w.deposit_eop_pln)/1e6 AS deposits_mln_pln,\n       SUM(w.aum_eop_pln)/1e6 AS aum_mln_pln, SUM(w.net_new_money_pln)/1e6 AS nnm_mln_pln\nFROM prod_gold.wealth_private.mv_private_banking w\nJOIN prod_gold.shared_dim.dim_date d ON w.month_key = d.date_key\nWHERE d.full_date >= ADD_MONTHS(CURRENT_DATE(), -6)\nGROUP BY d.year_month ORDER BY d.year_month DESC;"},
+      {"id":"AG-05","name":"Kredyty, Leasing & Trade Fin","domains":["loans_leasing","trade_finance","shared_dim"],"restricted":false,"objectsAndJoins":["Obiekty: mv_loan_performance, agg_loan_portfolio, fct_loan_exposure_daily [SNP], fct_repayment, agg_offbalance_exposure, fct_guarantee_lc_daily [SNP], fct_trade_fin_event.","POKRYCIE: Kredyty detaliczne (hipoteczne, gotówkowe), inwestycyjne/obrotowe MŚP i Korpo, leasing, faktoring oraz gwarancje i akredytywy (Trade Finance)."],"kpis":["Zaangażowanie Bilansowe (On-Balance EOP) = Kapitał pozostały do spłaty (principal_eop_pln)","Zaangażowanie Pozabilansowe (Off-Balance) = Niewykorzystane limity + Gwarancje bankowe + Akredytywy (LC)","Utilizacja Limitów Kredytowych % = Wykorzystany limit / Przyznany limit * 100"],"guardrails":"Zawsze rozdzielaj ekspozycję bilansową od pozabilansowej (Trade Finance i niewykorzystane linie kredytowe). Filtruj snapshoty [SNP] na ostatni dzień okresu.","sampleQ":"Pokaż portfel kredytowy (bilansowy) oraz gwarancje i akredytywy (pozabilansowe) według segmentów na koniec miesiąca.","goldenSql":"SELECT s.segment_name, ROUND(SUM(l.on_balance_eop_pln)/1e6, 2) AS loans_mln_pln,\n       ROUND(SUM(l.off_balance_eop_pln)/1e6, 2) AS offbalance_mln_pln\nFROM prod_gold.loans_leasing.agg_loan_portfolio l\nJOIN prod_gold.shared_dim.dim_segment s ON l.segment_key = s.segment_key\nWHERE l.is_latest_period = true GROUP BY s.segment_name ORDER BY loans_mln_pln DESC;"},
+      {"id":"AG-06","name":"Płatności, SWIFT & Karty","domains":["payments","cards","shared_dim"],"restricted":false,"objectsAndJoins":["Obiekty: agg_payments_daily, fct_payment, fct_swift_fx_transfer, fct_payment_failure, agg_card_usage, fct_card_transaction, fct_card_lifecycle.","ZAKRES: ELIXIR, Express ELIXIR, BLIK, SEPA, SWIFT ISO20022 (Korpo/MŚP), karty debetowe, kredytowe i flotowe/korporacyjne."],"kpis":["STP Rate Płatności % = Przelewy zrealizowane automatycznie bez interwencji ręcznej * 100","Wolumen Transakcji Walutowych SWIFT/SEPA = SUM(amount_pln) oraz rozbicie po dim_currency","Obrót Bezgotówkowy Kartami = SUM(amount_pln) dla POS + E-Commerce (z wyłączeniem wypłat ATM)"],"guardrails":"Oddzielaj wypłaty gotówkowe ATM od transakcji bezgotówkowych POS/E-com. Dla płatności zagranicznych podawaj wolumen w PLN oraz główne waluty (EUR, USD, GBP, CHF).","sampleQ":"Jaki był wolumen przelewów SWIFT/SEPA w segmencie Korpo i MŚP w podziale na waluty w ostatnim kwartale?","goldenSql":"SELECT s.segment_name, c.currency_code, COUNT(*) AS txns_cnt, ROUND(SUM(t.amount_pln)/1e6, 2) AS vol_mln_pln\nFROM prod_gold.payments.fct_swift_fx_transfer t\nJOIN prod_gold.shared_dim.dim_segment s ON t.segment_key = s.segment_key\nJOIN prod_gold.shared_dim.dim_currency c ON t.currency_key = c.currency_key\nWHERE t.settlement_date >= DATE_TRUNC('quarter', ADD_MONTHS(CURRENT_DATE(), -3))\nGROUP BY 1, 2 ORDER BY vol_mln_pln DESC LIMIT 12;"},
+      {"id":"AG-07","name":"Ryzyko Kredytowe, EWS & IFRS9","domains":["credit_risk_ifrs9","shared_dim"],"restricted":false,"objectsAndJoins":["Obiekty: mv_credit_risk, fct_risk_exposure [SNP], fct_ews_signal, fct_default_event, fct_impairment_ecl.","ETAP EWS: Wczesne ostrzeganie (Early Warning Signals: spadek obrotów na rachunku, przeterminowania ZUS/US, pogorszenie ratingu/PD) przed wejściem w Default.","Zadłużenie zewnętrzne (BIK/KRD): fct_external_debt [SNP] — filtruj na datę raportową."],"kpis":["NPL Ratio % = Ekspozycja Stage 3 / Ekspozycja brutto ogółem * 100","Cost of Risk (CoR bps) = Odpisy netto ECL (annualizowane) / Średni portfel brutto * 10000","EWS Trigger Rate % = Portfel objęty aktywnym alertem Early Warning (Watchlist) / Portfel Stage 1-2 * 100"],"guardrails":"Zawsze raportuj podział na koszyki IFRS9 (Stage 1, Stage 2, Stage 3) oraz koszyki DPD (0, 1-30, 31-60, 61-90, 90+). Snapshot [SNP] filtruj na datę raportową.","sampleQ":"Pokaż wskaźnik NPL, pokrycie rezerwami ECL oraz liczbę klientów na liście Early Warning (EWS) według segmentów.","goldenSql":"SELECT s.segment_name, ROUND(SUM(r.gross_exposure_pln)/1e6, 1) AS ead_mln_pln,\n       ROUND(SUM(CASE WHEN r.ifrs9_stage = 3 THEN r.gross_exposure_pln ELSE 0 END)*100.0 / NULLIF(SUM(r.gross_exposure_pln),0), 2) AS npl_pct,\n       SUM(r.active_ews_clients_cnt) AS ews_clients\nFROM prod_gold.credit_risk_ifrs9.mv_credit_risk r\nJOIN prod_gold.shared_dim.dim_segment s ON r.segment_key = s.segment_key\nWHERE r.is_latest_period = true GROUP BY s.segment_name ORDER BY ead_mln_pln DESC;"},
+      {"id":"AG-08","name":"Windykacja & Restrukturyzacja","domains":["collections_restructuring","shared_dim"],"restricted":false,"objectsAndJoins":["Obiekty: mv_restructuring_collections, fct_collection_case, fct_forbearance_restructuring, fct_legal_enforcement, fct_recovery.","PEŁNY CYKL TRUDNY: Soft Collection → Hard Collection → Restrukturyzacja / Forbearance (ugody, karencje, wydłużenie tenoru, konwersja) → Wypowiedzenie → Egzekucja / Sprzedaż wierzytelności."],"kpis":["Forbearance Cure Rate % = Ekspozycje po restrukturyzacji obsługiwane terminowo przez min. 12 mies. (okres próbny EBA) * 100","Re-default Rate % = Ugody restrukturyzacyjne, które ponownie wpadły w DPD > 90 w ciągu 12 mies. * 100","Recovery Rate % = Kwota odzyskana (wpłaty + licytacje zabezpieczeń) / Ekspozycja w dniu defaultu * 100"],"guardrails":"Rozróżniaj ekspozycje w okresie próbnym restrukturyzacji (Forbearance Performing vs Non-Performing zgodnie z definicją EBA) od portfela w egzekucji sądowo-komorniczej.","sampleQ":"Jaka jest skuteczność restrukturyzacji (Cure Rate vs Re-default) w Detalu, MŚP i Korpo według typu środka Forbearance?","goldenSql":"SELECT s.segment_name, f.forbearance_type, COUNT(*) AS cases_cnt,\n       ROUND(SUM(f.restructured_exposure_pln)/1e6, 2) AS exposure_mln_pln,\n       ROUND(AVG(CASE WHEN f.is_cured_12m THEN 100.0 ELSE 0.0 END), 1) AS cure_rate_pct,\n       ROUND(AVG(CASE WHEN f.is_redefault_12m THEN 100.0 ELSE 0.0 END), 1) AS redefault_pct\nFROM prod_gold.collections_restructuring.fct_forbearance_restructuring f\nJOIN prod_gold.shared_dim.dim_segment s ON f.segment_key = s.segment_key\nWHERE f.agreement_date >= ADD_MONTHS(CURRENT_DATE(), -18)\nGROUP BY 1, 2 ORDER BY exposure_mln_pln DESC;"},
+      {"id":"AG-09","name":"Finanse, FTP & Treasury","domains":["finance_ftp","treasury","shared_dim"],"restricted":false,"objectsAndJoins":["Obiekty: mv_segment_profitability, fct_pnl_ftp, fct_gl_balance [SNP], fct_cost_allocation, fct_liquidity_lcr_nsfr [SNP], fct_fx_position [SNP], fct_interest_rate_gap.","LOGIKA FTP: Wynik odsetkowy po cenach transferowych (NII after FTP) pozwala rzetelnie ocenić rentowność depozytów i kredytów w każdym segmencie."],"kpis":["ROE / RORWA % = Zysk netto segmentu (annualizowany) / Alokowany kapitał regulacyjny (RWA) * 100","Cost-to-Income (C/I %) = Koszty bezpośrednie + alokowane MPK / Wynik na działalności bankowej * 100","LCR % & NSFR % = Wskaźniki płynności krótkoterminowej i stabilnego finansowania (limit nadzorczy >= 100%)"],"guardrails":"Wyraźnie rozgraniczaj wynik miesięczny (MTD) od narastającego (YTD). Bilans GL oraz wskaźniki LCR/NSFR to snapshoty [SNP] – nie sumuj ich po miesiącach.","sampleQ":"Porównaj wynik na działalności bankowej, koszty, C/I oraz RORWA dla wszystkich segmentów banku narastająco YTD.","goldenSql":"SELECT s.segment_name, ROUND(SUM(p.total_income_pln)/1e6, 2) AS income_ytd_mln,\n       ROUND(SUM(p.opex_allocated_pln)*100.0 / NULLIF(SUM(p.total_income_pln),0), 1) AS ci_pct,\n       ROUND(AVG(p.rorwa_pct), 2) AS avg_rorwa_pct\nFROM prod_gold.finance_ftp.mv_segment_profitability p\nJOIN prod_gold.shared_dim.dim_segment s ON p.segment_key = s.segment_key\nWHERE p.fiscal_year = YEAR(CURRENT_DATE())\nGROUP BY s.segment_name ORDER BY income_ytd_mln DESC;"},
+      {"id":"AG-10","name":"AML & Fraud","domains":["aml_compliance","fraud","shared_dim"],"restricted":true,"objectsAndJoins":["Obiekty: mv_aml_kpi, fct_aml_alert, fct_aml_case_sar, fct_sanction_screening, dim_party_aml_risk, fct_edd_review, mv_fraud_kpi, fct_fraud_alert, fct_fraud_case, fct_fraud_loss, fct_fraud_receivable [SNP], fct_insider_access_alert.","RESTRICTED: Ścisła izolacja danych AML/SAR i Fraud (tylko role AML_OFFICER / FRAUD_ANALYST). Operacje/SLA przeniesione do AG-11."],"kpis":["SAR Conversion % = Zgłoszenia do GIIF / Zamknięte alerty AML * 100","Fraud Loss Rate (bps) = Straty fraudowe netto / Wolumen transakcji * 10000","Fraud Receivable Recovery % = Odzyskane należności z tytułu fraudu / Należności fraudowe * 100"],"guardrails":"ZAKAZ ujawniania danych klientów objętych postępowaniem AML/SAR (tipping-off). Raportuj wyłącznie statystyki scenariuszy, kanałów i czasów SLA.","sampleQ":"Pokaż skuteczność blokowania fraudów oraz konwersję alertów AML na SAR w ostatnim miesiącu.","goldenSql":"SELECT scenario_category, COUNT(*) AS alerts_cnt,\n       ROUND(SUM(prevented_loss_pln)/1e3, 1) AS blocked_k_pln,\n       ROUND(SUM(net_fraud_loss_pln)/1e3, 1) AS net_loss_k_pln\nFROM prod_gold.fraud.fct_fraud_alert\nWHERE alert_date >= DATE_TRUNC('month', ADD_MONTHS(CURRENT_DATE(), -1))\nGROUP BY scenario_category ORDER BY blocked_k_pln DESC;"},
+      {"id":"AG-11","name":"Operacje, SLA & Procesy","domains":["operations","shared_dim"],"restricted":false,"objectsAndJoins":["Obiekty: mv_operational_efficiency, fct_process_event, fct_sla_turnaround, fct_operational_incident.","JOIN: dim_segment, dim_lifecycle_stage (SLA wg etapu cyklu życia). Źródło process_ops — bez danych AML/Fraud."],"kpis":["E2E Process SLA % = Procesy zamknięte w SLA / Wszystkie procesy * 100","STP Rate % = Procesy bez ręcznej interwencji / Wszystkie * 100","Incident MTTR (h) = Średni czas usunięcia incydentu"],"guardrails":"Raportuj SLA wg segmentu i etapu cyklu życia; wyklucz procesy testowe.","sampleQ":"Jak kształtuje się dotrzymanie SLA procesów w podziale na segment i etap cyklu życia w ostatnim miesiącu?","goldenSql":"SELECT s.segment_name, st.lifecycle_stage_name,\n       ROUND(AVG(CASE WHEN t.is_within_sla THEN 100.0 ELSE 0.0 END), 1) AS sla_pct,\n       ROUND(AVG(t.turnaround_hours), 1) AS avg_tat_h\nFROM prod_gold.operations.fct_sla_turnaround t\nJOIN prod_gold.shared_dim.dim_segment s ON t.segment_key = s.segment_key\nJOIN prod_gold.shared_dim.dim_lifecycle_stage st ON t.lifecycle_stage_key = st.lifecycle_stage_key\nWHERE t.process_date >= DATE_TRUNC('month', ADD_MONTHS(CURRENT_DATE(), -1))\nGROUP BY 1, 2 ORDER BY sla_pct;"},
+      {"id":"AG-12","name":"Sieć 360 & Profil ryzyka","domains":["network_360","shared_dim"],"restricted":true,"objectsAndJoins":["Obiekty: dim_graph_node, fct_graph_edge, bridge_ownership_closure, agg_party_flow_edge, dim_network_component, mv_party_risk_360.","GRAF: start od node_id → fct_graph_edge (is_current lub as_of_date) → dim_graph_node; głębokość i limit stopnia wg prod_meta.graph_rules; własność wielopoziomowa przez bridge_ownership_closure (udział efektywny = iloczyn udziałów na ścieżce).","DOSTĘP: T0 biznes, T1 ryzyko (rating AML, PEP, EDD), T2 restricted (SAR/postępowania — tylko AML_OFFICER); węzeł poza portfelem widoczny jako zamaskowany."],"kpis":["Network Risk Exposure = Suma ekspozycji podmiotów w komponencie z flagą ryzyka","UBO Coverage % = Podmioty korporacyjne z ustalonym UBO / Wszystkie korporacyjne * 100","Link Precision % = Powiązania potwierdzone przez analityków / zbadane * 100"],"guardrails":"Nigdy nie ujawniaj istnienia SAR/postępowania poza rolą AML_OFFICER (tipping-off). Loguj każde rozwinięcie węzła do fct_graph_access_audit (case_id). Pomijaj krawędzie o confidence poniżej progu i huby z graph_rules.","sampleQ":"Pokaż podmioty powiązane z firmą X przez właścicieli, rachunki i wspólny adres wraz z ratingiem AML i flagami fraud.","goldenSql":"-- 1 przeskok; kolejne: dim_network_component / rekurencyjne CTE / iteracja w aplikacji\nSELECT e.dst_node_id, n.node_type, e.edge_type, e.share_pct,\n       p.aml_risk_rating, p.is_pep, p.fraud_flag, p.fraud_receivable_pln\nFROM prod_gold.network_360.fct_graph_edge e\nJOIN prod_gold.network_360.dim_graph_node n ON e.dst_node_id = n.node_id\nLEFT JOIN prod_gold.network_360.mv_party_risk_360 p\n  ON n.party_sk = p.party_sk AND p.is_latest_period = true\nWHERE e.src_node_id = :node_id AND e.is_current = true AND e.confidence >= 0.8\nORDER BY e.edge_type, p.aml_risk_rating DESC;"},
+      {"id":"AG-13","name":"Regulacje, Kapitał & RODO","domains":["regulatory_reporting","consent_privacy","shared_dim"],"restricted":false,"objectsAndJoins":["Obiekty: mv_regulatory_kpi, fct_reg_report_line [SNP], fct_rwa_capital [SNP], agg_large_exposures_connected, fct_reg_submission_log, fct_consent_status, fct_dsar_request, mv_privacy_kpi.","Dane sprawozdawcze wyłącznie z wersji zamrożonej (is_frozen = true, report_version)."],"kpis":["Large Exposure % Tier 1 = Ekspozycja na grupę podmiotów powiązanych / Tier 1 * 100","Consent Coverage % = Klienci z ważną zgodą / Klienci aktywni * 100","DSAR SLA % = Wnioski zamknięte ≤ 30 dni / Wszystkie * 100"],"guardrails":"Bez PII — tylko liczności zgód i wniosków. Dane regulacyjne tylko z wersji zamrożonej; korekty jako nowa report_version.","sampleQ":"Jakie jest pokrycie zgód marketingowych i dotrzymanie SLA wniosków DSAR w podziale na segmenty?","goldenSql":"SELECT s.segment_name,\n       ROUND(AVG(CASE WHEN c.has_valid_marketing_consent THEN 100.0 ELSE 0.0 END), 1) AS consent_pct,\n       COUNT(*) AS clients_cnt\nFROM prod_gold.consent_privacy.fct_consent_status c\nJOIN prod_gold.shared_dim.dim_segment s ON c.segment_key = s.segment_key\nWHERE c.is_latest_period = true\nGROUP BY s.segment_name;"}
+    ];
+
+    // =========================================================================
+    // STATE & RENDER ENGINE
+    // =========================================================================
+    const NON_AGENT = ['ALL AGENTS', 'DS / MLflow'];
+    let activeAgentId = 'AG-00';
+    let activeGoldId = null;
+    let activeSegment = 'ALL';
+
+    function badgeHtml(tag) {
+      const map = {
+        'MASTER': 'bg-slate-800 text-slate-200 border-slate-600',
+        'SCD2': 'bg-blue-950 text-blue-300 border-blue-700',
+        'CDC': 'bg-cyan-950 text-cyan-300 border-cyan-700',
+        'PII': 'bg-rose-950 text-rose-300 border-rose-700 font-bold',
+        'RESTRICTED': 'bg-red-600 text-white border-red-500 font-bold',
+        'SNP': 'bg-orange-950 text-orange-300 border-orange-600 font-bold',
+        'SEG-RLS': 'bg-indigo-950 text-indigo-300 border-indigo-700 font-semibold',
+        'SLA <15m': 'bg-teal-950 text-teal-300 border-teal-700',
+        'T+1': 'bg-purple-950 text-purple-300 border-purple-700',
+        'BITEMPORAL': 'bg-blue-950 text-sky-200 border-sky-600',
+        'ABAC': 'bg-indigo-950 text-fuchsia-300 border-fuchsia-700 font-semibold',
+        'PIT': 'bg-emerald-950 text-emerald-300 border-emerald-700'
+      };
+      const cls = map[tag] || 'bg-slate-800 text-slate-300 border-slate-600';
+      return `<span class="px-1 py-0 rounded border text-[8.5px] font-mono leading-tight ${cls}">${tag}</span>`;
+    }
+
+    function objStyle(obj) {
+      if (obj.includes('[SNP]')) return 'bg-orange-950/80 text-orange-200 border-orange-600/80 font-semibold';
+      if (obj.startsWith('dim_')) return 'bg-sky-950/70 text-sky-200 border-sky-700/70';
+      if (obj.startsWith('bridge_')) return 'bg-fuchsia-950/70 text-fuchsia-200 border-fuchsia-700/70 font-semibold';
+      if (obj.startsWith('fct_')) return 'bg-emerald-950/70 text-emerald-200 border-emerald-700/70';
+      if (obj.startsWith('agg_')) return 'bg-amber-950/70 text-amber-200 border-amber-700/70';
+      if (obj.startsWith('mv_')) return 'bg-purple-950/80 text-purple-200 border-purple-600/80 font-semibold';
+      return 'bg-slate-800 text-slate-200 border-slate-700';
+    }
+
+    function renderAllColumns() {
+      // 1. Bronze
+      document.getElementById('bronze-container').innerHTML = bronzeData.map(b => `
+        <div id="b-${b.id}" data-search="${b.name} ${b.desc} ${(b.tags||[]).join(' ')}"
+             class="node-card px-2 py-1 rounded border ${b.tags?.includes('RESTRICTED') ? 'border-red-500/50 bg-red-950/20' : 'border-slate-800 bg-slate-950/70'}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-mono font-bold text-[10.5px] text-orange-300">${b.name}</span>
+            <div class="flex gap-0.5">${(b.tags || []).map(badgeHtml).join('')}</div>
+          </div>
+          <div class="text-[9.5px] text-slate-400 truncate" title="${b.desc}">${b.desc}</div>
+        </div>
+      `).join('');
+
+      // 2. Silver
+      document.getElementById('silver-container').innerHTML = silverData.map(s => `
+        <div id="s-${s.id}" data-search="${s.name} ${s.entities.join(' ')} ${s.tags.join(' ')}"
+             class="node-card px-2 py-1 rounded border ${s.tags.includes('RESTRICTED') ? 'border-red-500/50 bg-red-950/20' : 'border-slate-800 bg-slate-950/70'}">
+          <div class="flex items-center justify-between gap-1">
+            <span class="font-mono font-bold text-[10.5px] text-sky-300">${s.name}</span>
+            <div class="flex flex-wrap gap-0.5 justify-end">${s.tags.map(badgeHtml).join('')}</div>
+          </div>
+          <div class="font-mono text-[9px] text-slate-400 mt-0.5 leading-snug">
+            ${s.entities.join(' • ')}
+          </div>
+        </div>
+      `).join('');
+
+      // 3. Gold
+      document.getElementById('gold-container').innerHTML = goldData.map(g => {
+        const isRestricted = g.tags.includes('RESTRICTED');
+        const isShared = g.id === 'shared_dim' || g.id === 'security_governance';
+        const agBadgeCls = isShared
+          ? 'bg-slate-700 text-slate-100'
+          : isRestricted
+            ? 'bg-red-600 text-white'
+            : 'bg-indigo-600 text-white';
+
+        return `
+          <div id="g-${g.id}" onclick="selectGold('${g.id}')"
+               data-segs="${g.segs.join(',')}"
+               data-search="${g.id} ${g.agent} ${g.segs.join(' ')} ${g.objects.join(' ')} ${g.tags.join(' ')}"
+               class="node-card cursor-pointer px-2 py-1.5 rounded border ${isShared ? 'border-indigo-500/40 bg-indigo-950/20' : isRestricted ? 'border-red-500/50 bg-slate-950/80' : 'border-amber-500/35 bg-slate-950/80'} hover:border-amber-400 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-mono font-extrabold text-[11px] text-amber-300">${g.id}</span>
+                <div class="flex items-center gap-0.5">
+                  ${g.tags.map(badgeHtml).join('')}
+                  <span class="px-1.5 py-0 rounded text-[9px] font-mono font-bold ${agBadgeCls}">${g.agent}</span>
+                </div>
+              </div>
+              <div class="mt-1 flex flex-wrap gap-1">
+                ${g.objects.map(o => `<span class="font-mono text-[9px] px-1 py-0 rounded border ${objStyle(o)}">${o}</span>`).join('')}
+              </div>
+            </div>
+            <div class="mt-1 pt-0.5 border-t border-slate-800 flex items-center justify-between gap-1 text-[8.5px] font-mono">
+              <span class="text-slate-400 truncate"><b class="text-sky-400">S:</b> ${g.silver.join(', ')}</span>
+              <span class="text-amber-400/90 shrink-0">${g.segs.join('/')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // 4. Meta
+      document.getElementById('meta-container').innerHTML = `
+        <div class="space-y-1">
+          ${metaData.map(m => `
+            <div data-search="${m.name} ${m.badge} ${m.desc}" class="node-card px-2 py-1.5 rounded border border-slate-800 bg-slate-950/75">
+              <div class="flex items-center justify-between">
+                <span class="font-mono font-bold text-[10.5px] text-emerald-300">${m.name}</span>
+                <span class="px-1 py-0 rounded bg-emerald-950 text-emerald-300 border border-emerald-700 text-[8.5px] font-semibold">${m.badge}</span>
+              </div>
+              <p class="text-[9.5px] text-slate-400 mt-0.5 leading-snug">${m.desc}</p>
+            </div>
+          `).join('')}
+        </div>
+        <div class="px-2 py-1.5 rounded bg-slate-950 text-slate-200 border border-amber-500/40 mt-1.5">
+          <div class="font-mono font-bold text-[10px] text-amber-400">dev_* / tst_* / uat_*</div>
+          <p class="text-[9px] text-slate-400 mt-0.5">Klon środowisk z syntetycznym PII i pełnym zestawem przypadków brzegowych (FX, GK, Forbearance) dla <code class="text-emerald-300">genie_bench</code>.</p>
+        </div>
+      `;
+    }
+
+    function renderAgentsStrip() {
+      document.getElementById('agents-strip').innerHTML = agentsData.map(ag => {
+        const isSelected = ag.id === activeAgentId;
+        const isRouter = ag.id === 'AG-00';
+        return `
+          <button id="ag-card-${ag.id}" onclick="selectAgent('${ag.id}')"
+                  data-search="${ag.id} ${ag.name} ${ag.domains.join(' ')}"
+                  class="node-card text-left p-1.5 rounded border transition flex flex-col justify-between ${
+                    isSelected
+                      ? 'border-amber-400 bg-indigo-950 ring-2 ring-amber-400/50'
+                      : isRouter
+                        ? 'border-amber-500/60 bg-slate-900 hover:border-amber-400'
+                        : 'border-slate-800 bg-slate-900/90 hover:border-indigo-400'
+                  }">
+            <div>
+              <div class="flex items-center justify-between gap-1">
+                <span class="font-mono font-extrabold text-[9.5px] px-1.5 py-0.2 rounded ${
+                  ag.restricted ? 'bg-red-600 text-white' : isRouter ? 'bg-amber-400 text-slate-950' : 'bg-indigo-600 text-white'
+                }">${ag.id}</span>
+                ${ag.restricted ? '<span class="text-[8px] font-bold text-red-400">RBAC</span>' : ''}
+              </div>
+              <div class="font-bold text-[10.5px] mt-1 text-white leading-tight">${ag.name}</div>
+            </div>
+            <div class="mt-1 pt-1 border-t border-slate-800 flex flex-wrap gap-0.5">
+              ${ag.domains.filter(d => d !== 'shared_dim').map(d => `
+                <span class="font-mono text-[8.5px] px-1 rounded bg-slate-950 text-amber-300 border border-slate-800">${d}</span>
+              `).join('')}
+            </div>
+          </button>
+        `;
+      }).join('');
+    }
+
+    function renderAgentSpec() {
+      const ag = agentsData.find(a => a.id === activeAgentId) || agentsData[0];
+      document.getElementById('agent-spec-panel').innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-2 pb-2 mb-2 border-b border-slate-800">
+          <div class="flex items-center gap-2">
+            <span class="px-2 py-0.5 rounded bg-indigo-600 text-white font-mono font-bold text-[11px]">${ag.id}</span>
+            <h3 class="text-[13px] font-extrabold text-white">Blueprint Wdrożeniowy Agenta: ${ag.name}</h3>
+            ${ag.restricted ? '<span class="px-1.5 py-0.5 rounded bg-red-600 text-white font-bold text-[9.5px]">RESTRICTED • UNITY CATALOG RBAC/CLS + SEG-RLS</span>' : ''}
+          </div>
+          <div class="flex flex-wrap items-center gap-1">
+            <span class="text-[10px] text-slate-400 font-semibold">Domeny Gold:</span>
+            ${ag.domains.map(d => `<span class="font-mono text-[9.5px] px-1.5 py-0.5 rounded bg-amber-950 text-amber-300 border border-amber-600/60 font-bold">${d}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-2">
+          <!-- Col A -->
+          <div class="p-2 rounded border border-slate-800 bg-slate-950/70">
+            <div class="font-bold text-[10px] uppercase tracking-wider text-sky-400 mb-1">A. Obiekty Gold, Hierarchie GK &amp; Ziarno [SNP]</div>
+            <ul class="space-y-1 text-[10px] text-slate-300 list-disc pl-3.5">
+              ${ag.objectsAndJoins.map(item => `<li>${item}</li>`).join('')}
+            </ul>
+          </div>
+
+          <!-- Col B -->
+          <div class="p-2 rounded border border-slate-800 bg-slate-950/70">
+            <div class="font-bold text-[10px] uppercase tracking-wider text-emerald-400 mb-1">B. Obowiązkowe Wzory KPI &amp; Waluty (FX)</div>
+            <ul class="space-y-1 text-[10px] text-slate-200">
+              ${ag.kpis.map(k => `<li class="p-1 rounded bg-slate-900 border border-emerald-800/50 font-mono text-[9.5px] text-emerald-200">${k}</li>`).join('')}
+            </ul>
+          </div>
+
+          <!-- Col C -->
+          <div class="p-2 rounded border border-slate-800 bg-slate-950/70">
+            <div class="font-bold text-[10px] uppercase tracking-wider text-rose-400 mb-1">C. Guardrails Anty-Halucynacyjne &amp; Bezpieczeństwo</div>
+            <p class="text-[10px] text-slate-200 leading-relaxed bg-slate-900 p-2 rounded border border-rose-800/50">
+              ${ag.guardrails}
+            </p>
+          </div>
+
+          <!-- Col D -->
+          <div class="p-2 rounded border border-amber-500/40 bg-slate-950 flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="font-bold text-[10px] uppercase tracking-wider text-amber-400">D. Golden SQL (prod_meta.genie_bench)</span>
+                <button onclick="copySql()" id="btn-copy-sql" class="px-1.5 py-0.5 rounded bg-slate-800 hover:bg-amber-400 hover:text-slate-950 text-[9.5px] font-mono text-slate-200 border border-slate-700 transition">
+                  Kopiuj SQL
+                </button>
+              </div>
+              <div class="text-[9.5px] text-sky-300 font-medium mb-1">Pytanie: „${ag.sampleQ}”</div>
+              <pre id="golden-sql-code" class="font-mono text-[9px] text-emerald-300 overflow-x-auto leading-snug bg-black/60 p-1.5 rounded border border-slate-800">${ag.goldenSql}</pre>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // INTERACTIVITY: LINEAGE, SEGMENT FILTER, SEARCH & DRAWER
+    // =========================================================================
+    function toggleWeaknessesDrawer() {
+      const el = document.getElementById('weaknesses-drawer');
+      el.classList.toggle('hidden');
+    }
+
+    function clearHighlights() {
+      document.querySelectorAll('.node-card').forEach(el => {
+        el.classList.remove('node-dimmed', 'hl-bronze', 'hl-silver', 'hl-gold', 'hl-agent');
+      });
+      document.getElementById('lineage-bar').classList.add('hidden');
+    }
+
+    function setSegmentFilter(seg) {
+      activeSegment = seg;
+      activeGoldId = null;
+      document.querySelectorAll('.seg-btn').forEach(btn => {
+        btn.classList.remove('bg-amber-400', 'text-slate-950', 'font-bold');
+        btn.classList.add('text-slate-300');
+      });
+      const activeBtn = document.getElementById(`seg-${seg}`);
+      if (activeBtn) {
+        activeBtn.classList.add('bg-amber-400', 'text-slate-950', 'font-bold');
+        activeBtn.classList.remove('text-slate-300');
+      }
+
+      if (seg === 'ALL') {
+        clearHighlights();
+        return;
+      }
+
+      clearHighlights();
+      document.querySelectorAll('[id^="b-"], [id^="s-"], [id^="g-"]').forEach(el => el.classList.add('node-dimmed'));
+
+      const bSet = new Set();
+      const sSet = new Set();
+
+      goldData.forEach(g => {
+        if (g.segs.includes(seg)) {
+          const gEl = document.getElementById(`g-${g.id}`);
+          if (gEl) { gEl.classList.remove('node-dimmed'); gEl.classList.add('hl-gold'); }
+          g.bronze.forEach(b => bSet.add(b));
+          g.silver.forEach(s => sSet.add(s));
+        }
+      });
+
+      bSet.forEach(bId => {
+        const el = document.getElementById(`b-${bId}`);
+        if (el) { el.classList.remove('node-dimmed'); el.classList.add('hl-bronze'); }
+      });
+      sSet.forEach(sId => {
+        const el = document.getElementById(`s-${sId}`);
+        if (el) { el.classList.remove('node-dimmed'); el.classList.add('hl-silver'); }
+      });
+    }
+
+    function selectGold(goldId) {
+      if (activeGoldId === goldId) {
+        resetAll();
+        return;
+      }
+      activeGoldId = goldId;
+      const g = goldData.find(x => x.id === goldId);
+      if (!g) return;
+
+      if (!NON_AGENT.includes(g.agent)) {
+        activeAgentId = g.agent;
+        renderAgentsStrip();
+        renderAgentSpec();
+      }
+
+      clearHighlights();
+      document.querySelectorAll('[id^="b-"], [id^="s-"], [id^="g-"]').forEach(el => el.classList.add('node-dimmed'));
+
+      const gEl = document.getElementById(`g-${g.id}`);
+      if (gEl) { gEl.classList.remove('node-dimmed'); gEl.classList.add('hl-gold'); }
+      const shEl = document.getElementById('g-shared_dim');
+      if (shEl && g.id !== 'shared_dim') { shEl.classList.remove('node-dimmed'); shEl.classList.add('hl-silver'); }
+
+      g.silver.forEach(sId => {
+        const el = document.getElementById(`s-${sId}`);
+        if (el) { el.classList.remove('node-dimmed'); el.classList.add('hl-silver'); }
+      });
+      g.bronze.forEach(bId => {
+        const el = document.getElementById(`b-${bId}`);
+        if (el) { el.classList.remove('node-dimmed'); el.classList.add('hl-bronze'); }
+      });
+
+      if (!NON_AGENT.includes(g.agent)) {
+        const agEl = document.getElementById(`ag-card-${g.agent}`);
+        if (agEl) agEl.classList.add('hl-agent');
+      }
+
+      const bar = document.getElementById('lineage-bar');
+      bar.classList.remove('hidden');
+      document.getElementById('lb-bronze').textContent = `Bronze: ${g.bronze.join(', ')}`;
+      document.getElementById('lb-silver').textContent = `Silver: ${g.silver.join(', ')}`;
+      document.getElementById('lb-gold').textContent = `Gold: prod_gold.${g.id} [${g.segs.join('/')}]`;
+      document.getElementById('lb-agent').textContent = `Agent: ${g.agent}`;
+      document.getElementById('lb-note').textContent = `Obiekty: ${g.objects.join(', ')}`;
+    }
+
+    function selectAgent(agentId) {
+      activeAgentId = agentId;
+      activeGoldId = null;
+      renderAgentsStrip();
+      renderAgentSpec();
+      clearHighlights();
+
+      const ag = agentsData.find(a => a.id === agentId);
+      if (!ag || agentId === 'AG-00') return;
+
+      document.querySelectorAll('[id^="b-"], [id^="s-"], [id^="g-"]').forEach(el => el.classList.add('node-dimmed'));
+
+      const bSet = new Set();
+      const sSet = new Set();
+
+      ag.domains.forEach(dId => {
+        const gEl = document.getElementById(`g-${dId}`);
+        if (gEl) {
+          gEl.classList.remove('node-dimmed');
+          gEl.classList.add(dId === 'shared_dim' ? 'hl-silver' : 'hl-gold');
+        }
+        const gObj = goldData.find(x => x.id === dId);
+        if (gObj) {
+          gObj.bronze.forEach(b => bSet.add(b));
+          gObj.silver.forEach(s => sSet.add(s));
+        }
+      });
+
+      bSet.forEach(bId => {
+        const el = document.getElementById(`b-${bId}`);
+        if (el) { el.classList.remove('node-dimmed'); el.classList.add('hl-bronze'); }
+      });
+      sSet.forEach(sId => {
+        const el = document.getElementById(`s-${sId}`);
+        if (el) { el.classList.remove('node-dimmed'); el.classList.add('hl-silver'); }
+      });
+
+      const bar = document.getElementById('lineage-bar');
+      bar.classList.remove('hidden');
+      document.getElementById('lb-bronze').textContent = `Bronze: ${[...bSet].join(', ')}`;
+      document.getElementById('lb-silver').textContent = `Silver: ${[...sSet].join(', ')}`;
+      document.getElementById('lb-gold').textContent = `Gold: ${ag.domains.join(', ')}`;
+      document.getElementById('lb-agent').textContent = `${ag.id} (${ag.name})`;
+      document.getElementById('lb-note').textContent = `Pełny zakres domenowy dla ${ag.id}`;
+    }
+
+    function handleSearch(query) {
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        clearHighlights();
+        return;
+      }
+      document.getElementById('lineage-bar').classList.add('hidden');
+      document.querySelectorAll('.node-card').forEach(el => {
+        const hay = (el.dataset.search || el.textContent || '').toLowerCase();
+        el.classList.remove('hl-bronze', 'hl-silver', 'hl-gold', 'hl-agent');
+        if (hay.includes(q)) {
+          el.classList.remove('node-dimmed');
+          el.classList.add('hl-gold');
+        } else {
+          el.classList.add('node-dimmed');
+        }
+      });
+    }
+
+    function resetAll() {
+      activeGoldId = null;
+      document.getElementById('search-input').value = '';
+      setSegmentFilter('ALL');
+    }
+
+    function copySql() {
+      const sqlText = document.getElementById('golden-sql-code').textContent;
+      const ta = document.createElement('textarea');
+      ta.value = sqlText;
+      document.body.appendChild(ta);
+      ta.select();
+      try {
+        document.execCommand('copy');
+        const btn = document.getElementById('btn-copy-sql');
+        btn.textContent = 'Skopiowano ✓';
+        setTimeout(() => { btn.textContent = 'Kopiuj SQL'; }, 1500);
+      } catch (e) {}
+      document.body.removeChild(ta);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      renderAllColumns();
+      renderAgentsStrip();
+      renderAgentSpec();
+    });
+  </script>
+</body>
+</html>
